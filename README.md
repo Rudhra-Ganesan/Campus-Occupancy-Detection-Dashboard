@@ -12,6 +12,38 @@ heatmap on a web dashboard.
                                                                  24 h line, hourly profile, heatmap
 ```
 
+## Why I built this, and what I learned
+
+**The problem.** On a busy campus, two everyday questions waste a lot of time: *"Is there any parking left?"* and
+*"Is the library too full to find a seat?"* Both have an answer a camera can already see — so this project turns a
+camera feed into a live occupancy count, keeps the history, and tells you the pattern (peak hours, best time to go,
+busiest day). It's a small, real problem that happens to touch every layer of a CV system.
+
+**Why it's a good project to build.** It isn't just "run a model on a video." It's an end-to-end system:
+
+```
+capture  →  detect  →  smooth  →  store  →  analyse  →  visualise
+(camera)   (YOLO)    (median)   (SQLite)  (peak hrs)  (dashboard)
+```
+
+Each stage taught something different:
+
+- **Detection is not the whole job.** The model is one box in the pipeline. Turning raw boxes into a *trustworthy*
+  count needed temporal smoothing (report the median of a window, so one bad frame doesn't spike the count), an
+  offline buffer (don't lose counts if the backend restarts), and a sensible data model.
+- **Viewpoint decides the model.** The single biggest lesson — a model that's perfect on one camera angle is useless
+  on another. See [YOLO vs VisDrone](#yolo-vs-visdrone-the-nuances) below.
+- **Deep learning isn't always the answer.** The project also ships two *classic* computer-vision backends — HOG for
+  people and edge-density for parking bays — which need no training and no GPU. Comparing them with YOLO shows the
+  real trade-off: accuracy vs. cost and setup.
+- **Real-world constraints shape the design.** CPU-only inference, the speed/accuracy trade of input resolution, a
+  detection cap, confidence thresholds, a camera that pans — each forced a concrete engineering decision.
+- **Privacy and ethics are part of the work.** The system stores only counts and one annotated frame, never video or
+  faces; and the footage must come from a camera whose owner published it, not from scanning for open cameras.
+
+If I extended it, the obvious next steps are a proper accuracy evaluation on a labelled dataset (e.g. PKLot), a
+"likely full by 3 PM" forecast from the collected history, and line-crossing counts at a doorway.
+
 ## Two versions (same project, two viewpoints)
 
 The same pipeline runs in two configurations, defined in [`profiles.json`](profiles.json) and launched with
@@ -51,9 +83,46 @@ Two more aerial-specific lessons baked into Version B:
   Raising the inference size to 1920 makes them detectable.
 - **Detection cap:** YOLO returns at most 300 boxes by default; a full lot has more, so `--max-det` is raised.
 
+### YOLO vs VisDrone: the nuances
+
+A common confusion worth stating plainly: **"YOLO" and "VisDrone" are not two models of the same kind.**
+
+- **YOLO** (*You Only Look Once*) is a **model architecture** — a fast, single-pass object detector. It's the *how*.
+- **VisDrone** is a **dataset** — ~10,000 drone/aerial images with labelled vehicles and people. It's the *what it
+  learned from*.
+
+So both versions of this project actually run **the same YOLO architecture (YOLOv8)**. What differs is the **dataset
+each was trained on**, and that one difference changes everything:
+
+| | **COCO-trained YOLO** (`yolov8n.pt`) | **VisDrone-trained YOLO** (`yolov8s-visdrone.pt`) |
+|---|---|---|
+| Architecture | YOLOv8 | YOLOv8 (identical family) |
+| Trained on | COCO — 80 classes of everyday ground-level photos | VisDrone — aerial/drone imagery |
+| Viewpoint it knows | Side / front, eye-level | Top-down, oblique-from-above |
+| Object size it expects | Medium–large objects | Many tiny, densely packed objects |
+| Vehicle classes | `car, motorcycle, bus, truck` | `car, van, truck, bus, motor` (+ pedestrian, people, bicycle, tricycle…) |
+| On the aerial clip | ~1–3 of 340 cars | ~340 of 340, at 0.84–0.91 confidence |
+| On the ground clip | works well (~30 cars) | not its domain — would do worse |
+| Good default input | 640 | 1920 (small objects) |
+
+**Nuances that bit me in practice:**
+
+1. **Same architecture, different class list.** COCO calls it `motorcycle`; VisDrone calls it `motor`. VisDrone also
+   splits `car`/`van` and `pedestrian`/`people`. The detector keeps only the class names a given model actually has,
+   so one vehicle-label set works for both — but you can't assume class indices match between models.
+2. **Neither model is "better" — each is better *for its viewpoint*.** Swapping models isn't an upgrade, it's a
+   domain match. The COCO model would lose to the VisDrone model from the air and *beat* it on the ground.
+3. **Aerial needs more than the right weights.** Tiny cars need a larger inference size (1920), dense lots need the
+   detection cap raised (`--max-det`), and the bigger `s` model at 1920 is much slower on CPU than `n` at 640 — a
+   real speed/accuracy trade-off.
+4. **This is "transfer by dataset," not fine-tuning.** I didn't train anything; I used a model someone else trained
+   on the matching dataset. The lesson is the same one professionals rely on: *match the training distribution to
+   your deployment conditions.*
+
 ### The VisDrone model
 
-`models/yolov8s-visdrone.pt` is **not** included (it's ~22 MB and gitignored). Download it once:
+`models/yolov8s-visdrone.pt` is **committed to this repo** (~22 MB), so a clone has everything it needs to run. If
+you ever need to fetch it fresh:
 
 ```powershell
 Invoke-WebRequest "https://huggingface.co/mshamrai/yolov8s-visdrone/resolve/main/best.pt" -OutFile models/yolov8s-visdrone.pt
