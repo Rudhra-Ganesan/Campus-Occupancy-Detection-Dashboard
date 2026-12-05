@@ -83,15 +83,11 @@ Two more aerial-specific lessons baked into Version B:
   Raising the inference size to 1920 makes them detectable.
 - **Detection cap:** YOLO returns at most 300 boxes by default; a full lot has more, so `--max-det` is raised.
 
-### YOLO vs VisDrone: the nuances
-
-A common confusion worth stating plainly: **"YOLO" and "VisDrone" are not two models of the same kind.**
+### COCO vs VisDrone: the nuances
 
 - **YOLO** (*You Only Look Once*) is a **model architecture** — a fast, single-pass object detector. It's the *how*.
-- **VisDrone** is a **dataset** — ~10,000 drone/aerial images with labelled vehicles and people. It's the *what it
-  learned from*.
 
-So both versions of this project actually run **the same YOLO architecture (YOLOv8)**. What differs is the **dataset
+Both versions of this project actually run **the same YOLO architecture (YOLOv8)**. What differs is the **dataset
 each was trained on**, and that one difference changes everything:
 
 | | **COCO-trained YOLO** (`yolov8n.pt`) | **VisDrone-trained YOLO** (`yolov8s-visdrone.pt`) |
