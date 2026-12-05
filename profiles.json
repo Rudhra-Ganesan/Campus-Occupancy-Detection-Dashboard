@@ -1,0 +1,43 @@
+{
+  "_comment": "Two versions of the occupancy counter, same codebase, different camera viewpoint + model. Run one with: python scripts/run_profile.py <name>. Add --show, --dry-run, --fast, or any detector flag to override.",
+
+  "ground-cctv": {
+    "name": "Ground CCTV Lot",
+    "viewpoint": "Eye-level security camera looking across the lot",
+    "model_note": "COCO-trained YOLOv8n: cars seen from the side/front, the everyday viewpoint it was trained on.",
+    "args": {
+      "source": "samples/parking_lot.mp4",
+      "source-id": "ground-cctv",
+      "name": "Ground CCTV Lot",
+      "kind": "parking",
+      "backend": "yolo",
+      "model": "yolov8n.pt",
+      "conf": 0.3,
+      "imgsz": 640,
+      "max-det": 300,
+      "sample-fps": 1,
+      "interval": 15,
+      "loop": true
+    }
+  },
+
+  "aerial-drone": {
+    "name": "Aerial Drone Lot",
+    "viewpoint": "Near-vertical drone shot of a large lot, hundreds of cars",
+    "model_note": "VisDrone-trained YOLOv8s: recognises cars from directly overhead, where the COCO model fails. High imgsz + max-det handle the many tiny cars.",
+    "args": {
+      "source": "samples/aerial_lot.mp4",
+      "source-id": "aerial-drone",
+      "name": "Aerial Drone Lot",
+      "kind": "parking",
+      "backend": "yolo",
+      "model": "models/yolov8s-visdrone.pt",
+      "conf": 0.25,
+      "imgsz": 1920,
+      "max-det": 1000,
+      "sample-fps": 0.33,
+      "interval": 15,
+      "loop": true
+    }
+  }
+}

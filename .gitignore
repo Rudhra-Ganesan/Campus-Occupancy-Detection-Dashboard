@@ -1,0 +1,13 @@
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Virtual environment (recreate with requirements*.txt — never committed)
+.venv/
+
+# Runtime data: the SQLite DB and uploaded snapshots. Regenerate with scripts/seed_demo.py.
+data/
+
+# NOTE: models (*.pt) and sample videos (samples/*.mp4) ARE committed on purpose,
+# so a clone has everything needed to run. They're big but under GitHub's 100 MB limit.

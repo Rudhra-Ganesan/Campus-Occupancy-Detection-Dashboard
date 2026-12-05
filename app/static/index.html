@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Campus Occupancy</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Campus Occupancy</h1>
+      <p class="sub">Live counts from camera feeds, and when each place is busiest</p>
+    </div>
+    <div class="controls">
+      <label>Place <select id="source"></select></label>
+      <label>History
+        <select id="days">
+          <option value="7">7 days</option>
+          <option value="14">14 days</option>
+          <option value="28" selected>28 days</option>
+          <option value="90">90 days</option>
+        </select>
+      </label>
+      <a id="csv" class="btn" href="#">Export CSV</a>
+    </div>
+  </header>
+
+  <main>
+    <p id="empty" class="empty" hidden>No sources yet. Start a detector or run <code>python scripts/seed_demo.py</code>.</p>
+
+    <section class="tiles">
+      <div class="tile now">
+        <div class="label">Right now <span id="status" class="pill">—</span></div>
+        <div class="value"><span id="nowCount">—</span><span id="nowCap" class="cap"></span></div>
+        <div class="meter"><div id="nowBar"></div></div>
+        <div class="foot" id="nowFoot">&nbsp;</div>
+      </div>
+      <div class="tile">
+        <div class="label">Today's peak</div>
+        <div class="value" id="todayPeak">—</div>
+        <div class="foot" id="todayPeakAt">&nbsp;</div>
+      </div>
+      <div class="tile">
+        <div class="label">Peak hours</div>
+        <div class="value small" id="peakHour">—</div>
+        <div class="foot" id="peakHourFoot">&nbsp;</div>
+      </div>
+      <div class="tile">
+        <div class="label">Best time to go</div>
+        <div class="value small" id="quietHour">—</div>
+        <div class="foot" id="quietHourFoot">&nbsp;</div>
+      </div>
+      <div class="tile">
+        <div class="label">Busiest day</div>
+        <div class="value small" id="busyDay">—</div>
+        <div class="foot" id="busyDayFoot">&nbsp;</div>
+      </div>
+    </section>
+
+    <section class="grid">
+      <div class="card wide">
+        <h2>Last 24 hours</h2>
+        <div class="chart"><canvas id="lineChart"></canvas></div>
+      </div>
+      <div class="card">
+        <h2>Average by hour of day <span class="hint">top 3 highlighted</span></h2>
+        <div class="chart"><canvas id="hourChart"></canvas></div>
+      </div>
+      <div class="card">
+        <h2>Camera</h2>
+        <div class="snap">
+          <img id="snapshot" alt="Latest annotated camera frame" hidden>
+          <p id="noSnap" class="muted">No snapshot yet. The detector uploads one with each report.</p>
+        </div>
+        <div id="slots" class="slots" hidden></div>
+      </div>
+      <div class="card wide">
+        <h2>Weekly pattern <span class="hint">average count, by day and hour</span></h2>
+        <div id="heatmap" class="heatmap"></div>
+        <div class="legend"><span>Quiet</span><div class="ramp"></div><span>Busy</span></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="tooltip" class="tooltip" hidden></div>
+  <script src="app.js"></script>
+</body>
+</html>

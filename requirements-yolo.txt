@@ -1,0 +1,3 @@
+# Optional: YOLO detector (recommended). For an NVIDIA GPU install the CUDA build of torch first:
+#   https://pytorch.org/get-started/locally/
+ultralytics>=8.2
