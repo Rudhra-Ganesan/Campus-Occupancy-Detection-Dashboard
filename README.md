@@ -1,4 +1,6 @@
-# Campus Occupancy: crowd & parking counting with computer vision
+# Campus Occupancy Detection Dashboard
+
+*Crowd & parking counting with computer vision.*
 
 Counts people in a library (or any room) and cars or free bays in a parking lot from a camera or video,
 stores the counts over time in SQLite, and shows the live count, peak hours, the best time to go and a weekly
