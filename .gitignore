@@ -11,3 +11,7 @@ data/
 
 # NOTE: models (*.pt) and sample videos (samples/*.mp4) ARE committed on purpose,
 # so a clone has everything needed to run. They're big but under GitHub's 100 MB limit.
+
+# Personal notes kept local, not published
+RESUME_BULLETS.md
+INTERVIEW_PREP.md
